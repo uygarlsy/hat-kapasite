@@ -100,8 +100,8 @@ th{font-size:13px;color:var(--mut);font-weight:600}
         <label><b>Kat sayısı</b><input id="ply" inputmode="decimal" placeholder="1"></label>
       </div></fieldset>
       <fieldset><legend>Çalışma süresi</legend><div class="f">
-        <label><b>Vardiya süresi (saat)</b><input id="shiftH" inputmode="decimal"></label>
-        <label><b>Vardiya / gün</b><input id="shifts" inputmode="decimal"></label>
+        <label><b>Vardiya süresi (saat)</b><input id="shiftH" inputmode="decimal" placeholder="8"></label>
+        <label><b>Vardiya / gün</b><input id="shifts" inputmode="decimal" placeholder="3"></label>
       </div>
       </fieldset>
     </form>
@@ -128,7 +128,7 @@ const ok=x=>isFinite(x)&&x>0;
 const fmt=(x,d)=>{if(!ok(x))return'–';if(d===undefined)d=x>=100?0:x>=10?1:2;return x.toLocaleString('tr-TR',{maximumFractionDigits:d})};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S={},booted=false,mode='roll',state={roll:null,fold:null,napkin:null};
-const saveState=()=>{try{localStorage.setItem(KEY+'.state',JSON.stringify({mode,roll:state.roll,fold:state.fold,napkin:state.napkin}))}catch(e){}};
+const saveState=()=>{try{localStorage.removeItem(KEY+'.state');localStorage.removeItem(KEY+'.last')}catch(e){}};
 function setMode(m,vals){if(m!==mode&&booted)state[mode]=getVals();mode=m;
  $('mRoll').classList.toggle('on',m==='roll');$('mFold').classList.toggle('on',m==='fold');
  $('mNap').classList.toggle('on',m==='napkin');
@@ -137,7 +137,7 @@ function setMode(m,vals){if(m!==mode&&booted)state[mode]=getVals();mode=m;
  $('legP').textContent=m==='napkin'?'2 · Paketleme':'3 · Paketleme';$('ppLbl').textContent=m==='roll'?'Paket içi ürün adedi':'Paket içi peçete (yaprak) adedi';
  $('hK').textContent=m==='napkin'?'Peçete / dk':'Log / dk';
  $('leg1').textContent=m==='roll'?'1 · Rewinder':m==='fold'?'1 · Katlama':'1 · Peçete makinesi';
- apply(vals||state[m]||{shiftH:8,shifts:3})}
+ apply(vals||state[m]||{})}
 
 function calc(){
  if(mode==='napkin')return calcNap();
@@ -216,9 +216,8 @@ function apply(v){FIELDS.forEach(f=>$(f).value=v[f]!=null&&v[f]!==''?v[f]:(f==='
 $('mRoll').addEventListener('click',()=>setMode('roll'));$('mFold').addEventListener('click',()=>setMode('fold'));$('mNap').addEventListener('click',()=>setMode('napkin'));
 $('frm').addEventListener('input',calc);$('frm').addEventListener('change',calc);$('frm').addEventListener('submit',e=>e.preventDefault());
 
-let st=null,last=null;try{st=JSON.parse(localStorage.getItem(KEY+'.state')||'null');last=JSON.parse(localStorage.getItem(KEY+'.last')||'null')}catch(e){}
-if(st){state.roll=st.roll;state.fold=st.fold;state.napkin=st.napkin||null}else if(last)state.roll=last;
-setMode(st&&(st.mode==='fold'||st.mode==='napkin')?st.mode:'roll');booted=true;
+saveState();
+setMode('roll');booted=true;
 }
 </script>
 </body>
